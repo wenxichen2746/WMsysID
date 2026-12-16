@@ -49,7 +49,7 @@ function drawRows() {
 }
 function drawLoss() {
   const c = $('losschart'), g = c.getContext('2d'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
-  if (c.width !== w * r) { c.width = w * r; c.height = h * r; } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
   g.strokeStyle = '#dee2e6'; g.lineWidth = 1; g.beginPath(); g.moveTo(34, 6); g.lineTo(34, h - 18); g.lineTo(w - 4, h - 18); g.stroke();
   g.fillStyle = '#6b757f'; g.font = '11px system-ui'; g.textAlign = 'center'; g.fillText('gradient step', (w + 30) / 2, h - 4);
   const L = st.losses; if (L.length < 2) { g.textAlign = 'left'; g.fillText('prediction loss', 40, 16); return; }
@@ -143,11 +143,11 @@ async function gradStep() {
 async function run(iters) {
   if (!sendWindows()) return;
   const token = ++st.token; st.running = true; buttons();
-  for (let k = 0; st.running && st.token === token && (k < iters || ($('online').checked && iters > 1)); k++) {
+  for (let k = 0; st.running && st.token === token && k < iters; k++) {
     const r = await gradStep(); if (st.token !== token) return;                         // reset while the gradient was being computed
     id.apply(r.loss, r.grad); st.zHat = Array.from(id.zeta()); st.it = id.t; st.losses.push(r.loss); if (st.losses.length > 600) st.losses.shift();
     st.msStep = st.msStep ? 0.8 * st.msStep + 0.2 * r.ms : r.ms;
-    if ($('online').checked && id.t % 8 === 0) sendWindows();                           // online: new windows from the live recording
+    if (id.t % 8 === 0) sendWindows();                                                  // online estimation: new windows from the live recording
     drawRows(); drawLoss();
   }
   if (st.token === token) { st.running = false; buttons(); }
@@ -182,12 +182,12 @@ async function main() {
     env = new G1Env(mj, model, cfg); dg = new mj.MjData(model); env.setZeta(st.zTrue); env.reset(0.6);
     viewer = new Viewer($('view'), mj, model); buildRows(); drawRows(); drawLoss();
     await initPool(new URL('../' + WM_DIR, import.meta.url).href);
-    $('run').onclick = () => (st.running ? stop() : run(+$('iters').value)); $('step').onclick = () => run(1); $('reset').onclick = resetGuess;
+    $('run').onclick = () => (st.running ? stop() : run(Infinity)); $('step').onclick = () => run(1); $('reset').onclick = resetGuess;
     $('nominal').onclick = () => { st.zTrue = NOMINAL.slice(); applyTrue(); }; $('random').onclick = randomTrue;
     $('pause').onclick = () => { st.paused = !st.paused; $('pause').textContent = st.paused ? 'Resume' : 'Pause'; };
     $('autocmd').onchange = () => { for (const k of ['vx', 'vy', 'wz']) $(k).disabled = $('autocmd').checked; }; $('autocmd').onchange();
     $('ghostsrc').onchange = () => { st.gapJ = st.gapB = null; st.ghost.valid = false; };
-    $('overlay').remove(); window.wmDemo = { st, env, run, stop, tru, lo, hi, workers: pool.length }; requestAnimationFrame(frame);
+    window.addEventListener('resize', drawLoss); $('overlay').remove(); window.wmDemo = { st, env, run, stop, tru, lo, hi, workers: pool.length }; requestAnimationFrame(frame);
   } catch (e) { status('Could not start the demo: ' + e.message); console.error(e); }
 }
 main();

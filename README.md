@@ -101,10 +101,10 @@ Before publishing: choose a licence for this repository and confirm the licence 
 
 ## Page content (2026-12-15)
 
-Sections: hero (authors linked to their pages, internship note), world model (clip `motions`), dynamics as an input (`worldmodel`),
+Sections: hero (authors linked to their pages, internship note), world model (clip `motions`), domain randomization parameter ζ in context (`worldmodel`),
 identification (`drift`, `fit`, the one equation), speed (`race`, `scaling`), interactive demo, uncertainty (`curvature`, `scatter`,
 `coupling`), paper. The clips are the simulation shots of the project video (`../video/clips`: clip1, 2, 3a, 3b, 4a, 4b, 9a, 9b, 9c),
 re-encoded without audio; the hardware shots are not used. Numbers quoted in the section texts are the ones shown in the clips.
 The earlier 7-parameter, 256-unit numbers in the "Checks" table (page driven in headless Chrome) predate the 6-parameter model.
 
-Demo defaults (2026-12-15): "online" is on; the random walking command stands still in 2 % of the draws (10 % in the training data) and never commands less than 0.3 m/s, both inside the trained command range.
+Demo: estimation is always online (runs until Stop, new windows from the live recording every 8 steps; no step-count or online option since 2026-12-16); the random walking command stands still in 2 % of the draws (10 % in the training data) and never commands less than 0.3 m/s, both inside the trained command range.
