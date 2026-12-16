@@ -78,5 +78,6 @@ footer { border-top: 1px solid var(--rule); color: var(--mut); font-size: .8rem;
 
 .vidnote { color: var(--mut); font-size: .9rem; margin: 1.1rem 0 0; }
 .btn:hover { text-decoration: none; }
-.yt { width: 1.45em; height: 1.04em; vertical-align: -.17em; margin-right: .45em; }
+.yt { flex: none; }
+.btn { white-space: nowrap; }
 .btn.primary .yt rect { fill: #fff; } .btn.primary .yt path { fill: var(--blue); }
