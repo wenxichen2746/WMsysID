@@ -1,0 +1,1 @@
+{"obs": 99, "layers": [[99, 512], [512, 256], [256, 128], [128, 29]], "activation": "elu", "order": "mean(99), std+eps(99), then per layer: weight (out x in, row-major), bias"}

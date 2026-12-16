@@ -1,0 +1,5 @@
+# large intermediate exports of the build tools (the site does not need them)
+tools/export/g1_scene.mjb
+tools/export/meshes_full/
+data/
+__pycache__/

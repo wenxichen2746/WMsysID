@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>running</title>
+<body style="font:14px/1.5 system-ui;margin:2rem"><h1>Self-test of the demo</h1>
+<p>Checks the page's own code against the Python reference: (1) the hand-written gradient of the world-model loss against PyTorch autograd, (2) the MuJoCo walking loop against <code>tools/g1env.py</code>.</p>
+<pre id="out">running…</pre>
+<script type="module">
+import { loadWorldModel } from './js/wm.js';
+import { loadPolicy } from './js/policy.js';
+import { loadScene, G1Env } from './js/sim.js';
+const log = []; let ok = true; const P = (pass, s) => { if (pass === false) ok = false; log.push((pass === null ? '      ' : pass ? 'PASS  ' : 'FAIL  ') + s); document.getElementById('out').textContent = log.join('\n'); };
+try {
+  for (const w of ['wm']) {
+    const wm = await loadWorldModel('assets/' + w), tv = await fetch(`assets/test/${w}_testvector.json`).then((r) => r.json());
+    const win = tv.s0.map((s0, i) => ({ s0: Float32Array.from(s0), acts: tv.acts[i].map((a) => Float32Array.from(a)), tgt: tv.tgt[i].map((a) => Float32Array.from(a)) }));
+    for (const c of tv.cases) {
+      const t0 = performance.now(), { loss, grad } = wm.lossAndGrad(win, c.zeta), ms = performance.now() - t0;
+      const gu = Array.from(grad, (g, i) => { const sg = 1 / (1 + Math.exp(-c.u[i])); return g * (wm.hi[i] - wm.lo[i]) * sg * (1 - sg); });
+      const eg = Math.max(...gu.map((g, i) => Math.abs(g - c.grad[i]))) / Math.max(...c.grad.map(Math.abs)), el = Math.abs(loss - c.loss) / c.loss;
+      const pr = wm.rollout(win[0].s0, win[0].acts, c.zeta).at(-1), ep = Math.max(...Array.from(pr, (v, i) => Math.abs(v - c.pred_last[i])));
+      P(el < 1e-4 && eg < 1e-3 && ep < 1e-3, `${w}: loss ${loss.toFixed(4)} (autograd ${c.loss.toFixed(4)}), gradient rel. error ${eg.toExponential(1)}, rollout error ${ep.toExponential(1)}, ${(ms / 6).toFixed(1)} ms per window`);
+    }
+  }
+  const cfg = await fetch('assets/config.json').then((r) => r.json()), ref = await fetch('assets/test/sim_reference.json').then((r) => r.json());
+  const { mj, model } = await loadScene(), env = new G1Env(mj, model, cfg), pol = await loadPolicy('assets/policy');
+  env.setZeta(ref.zeta); let mt = 0; for (const v of model.body_mass) mt += v;
+  P(Math.abs(mt - ref.mass_total) < 1e-9, `total mass after setting zeta ${mt.toFixed(4)} kg (reference ${ref.mass_total.toFixed(4)})`);
+  env.reset(ref.yaw); env.cmd = ref.cmd;
+  const o0 = env.obs(); P(Math.max(...Array.from(o0, (v, i) => Math.abs(v - ref.obs0[i]))) < 1e-9, 'first observation equals the reference');
+  const a0 = pol.act(o0); P(Math.max(...Array.from(a0, (v, i) => Math.abs(v - ref.actions[0][i]))) < 1e-5, 'first policy action equals the reference');
+  let e25 = 0, e100 = 0, t0 = performance.now();
+  for (let t = 0; t < 200; t++) {
+    const s = env.state(), e = Math.max(...Array.from(s, (v, i) => Math.abs(v - ref.states[t][i])));
+    if (t <= 25) e25 = Math.max(e25, e); if (t <= 100) e100 = Math.max(e100, e);
+    env.step(pol.act(env.obs()));
+  }
+  const ms = (performance.now() - t0) / 200;
+  P(e25 < 1e-3, `walking loop, largest state difference to the reference over the first 0.5 s: ${e25.toExponential(1)}; over 2 s: ${e100.toExponential(1)}`);
+  P(!env.fallen() && env.d.qpos[2] > 0.6, `robot is walking after 4 s: height ${env.d.qpos[2].toFixed(3)} m, forward speed ${env.state()[4].toFixed(2)} m/s (command ${ref.cmd[0]})`);
+  P(null, `${ms.toFixed(2)} ms per control step (4 physics steps + policy)`);
+} catch (e) { P(false, 'ERROR ' + e + '\n' + (e.stack || '')); }
+log.push(ok ? '\nALL PASS' : '\nSOME CHECKS FAILED'); document.getElementById('out').textContent = log.join('\n'); document.title = ok ? 'pass' : 'fail';
+</script></body>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMsysID: World-Model-Based System Identification and Adaptive Humanoid Control</title>
+<meta name="description" content="System identification by gradient descent through a learned, dynamics-conditioned world model. With an interactive demo: MuJoCo and the identification run in your browser.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a73d9%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%CE%B6%3C/text%3E%3C/svg%3E">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="#top">WMsysID</a>
+  <div class="navlinks"><a href="#idea">Idea</a><a href="#speed">Speed</a><a class="hl" href="#demo">Demo</a><a href="#limits">Uncertainty</a><a href="#paper">Paper</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <p class="eyebrow">WMsysID</p>
+  <h1>World-Model-Based System Identification<br>and Adaptive Humanoid Control</h1>
+  <p class="tagline">Identify a robot's dynamics in seconds, by gradient descent through a learned world model.</p>
+  <p class="authors">
+    <a href="https://wenxichen2746.github.io/portfolio/">Wenxi Chen</a>
+    <a href="https://www.vittoriopastore.com/">Vittorio Pastore</a>
+    <a href="https://www.colorado.edu/cs/alessandro-roncone">Alessandro Roncone</a>
+    <a href="https://aa.stanford.edu/people/mac-schwager-0">Mac Schwager</a>
+  </p>
+  <p class="affil">Foundation Future Industries, Inc.</p>
+  <p class="internship">This work was done during Wenxi Chen's internship at Foundation Robotics.</p>
+  <div class="links">
+    <span class="btn off">Paper <small>coming soon</small></span>
+    <span class="btn off">Code <small>coming soon</small></span>
+    <a class="btn primary" href="#demo">Try the demo</a>
+  </div>
+</header>
+
+<main>
+<section class="band" id="idea">
+  <div class="copy reveal">
+    <p class="eyebrow">World model</p>
+    <h2>A model that predicts how the robot moves.</h2>
+    <p class="lead">Grey: simulated humanoids tracking human motions. Blue: a learned world model's prediction of each one, restarted every second.</p>
+  </div>
+  <div class="reveal"><figure class="clip "><video muted loop playsinline preload="none" poster="assets/video/motions.jpg" data-src="assets/video/motions.mp4" aria-label="Grids of 16 and 256 simulated robots with the world-model prediction overlaid"></video></figure></div>
+</section>
+
+<section class="band grey">
+  <div class="copy reveal">
+    <p class="eyebrow">Dynamics as an input</p>
+    <h2>Tell it which robot it is looking at.</h2>
+    <p class="lead">We give the world model the robot's dynamics parameters ζ (masses, friction, payloads, gains) and train it in simulation across thousands of randomized robots.</p>
+  </div>
+  <div class="reveal"><figure class="clip narrow"><video muted loop playsinline preload="none" poster="assets/video/worldmodel.jpg" data-src="assets/video/worldmodel.mp4" aria-label="The world-model equation with the dynamics parameters as an input, and three randomized robots"></video></figure></div>
+</section>
+
+<section class="band">
+  <div class="copy reveal">
+    <p class="eyebrow">Identification</p>
+    <h2>Wrong ζ, the prediction drifts.<br>Fit ζ, it comes back.</h2>
+    <p class="lead">The model is differentiable. Gradient descent on ζ makes its predictions match a short recording of the robot. No simulator runs inside the search.</p>
+  </div>
+  <div class="pair reveal">
+    <figure class="clip "><video muted loop playsinline preload="none" poster="assets/video/drift.jpg" data-src="assets/video/drift.mp4" aria-label="The prediction with the initial guess drifts from the robot as the horizon grows"></video></figure>
+    <figure class="clip "><video muted loop playsinline preload="none" poster="assets/video/fit.jpg" data-src="assets/video/fit.mp4" aria-label="After fitting the dynamics parameters, the prediction stays on the robot"></video></figure>
+  </div>
+  <p class="eq reveal">ζ̂ = arg min<sub>ζ</sub> Σ ‖ f<sub>θ</sub>(s<sub>t</sub>, a<sub>t</sub>, <b>ζ</b>) − s<sub>t+1</sub> ‖²</p>
+</section>
+
+<section class="band grey" id="speed">
+  <div class="copy reveal">
+    <p class="eyebrow">Speed</p>
+    <h2>Seconds, not minutes.</h2>
+    <p class="lead">Averaged over six robot and simulator pairs, our method finishes in 3 to 4 seconds of GPU time. An evolutionary search with the simulator in the loop takes 5 minutes to an hour.</p>
+  </div>
+  <div class="reveal"><figure class="clip "><video muted loop playsinline preload="none" poster="assets/video/race.jpg" data-src="assets/video/race.mp4" aria-label="Identification error against GPU time for the evolutionary search and for WMsysID"></video></figure></div>
+  <div class="copy reveal second">
+    <h2>And it stays fast as ζ grows.</h2>
+    <p class="lead">From 5 to 94 jointly fitted parameters, our method stays under one second. The black-box search grows from 4 seconds to about 4 minutes.</p>
+  </div>
+  <div class="reveal"><figure class="clip "><video muted loop playsinline preload="none" poster="assets/video/scaling.jpg" data-src="assets/video/scaling.mp4" aria-label="The number of jointly fitted parameters grows to 94, with the time to identify for both methods"></video></figure></div>
+</section>
+
+<section class="band" id="demo">
+  <div class="copy reveal">
+    <p class="eyebrow">Interactive demo</p>
+    <h2>Try it. It all runs in your browser.</h2>
+    <p class="lead">A Unitree G1 walks in MuJoCo. You choose its dynamics; gradient descent through the world model finds them from the last 10 seconds of motion.</p>
+  </div>
+  <div class="demo">
+    <div class="left">
+    <div class="stage">
+      <canvas id="view"></canvas>
+      <div id="overlay"><div class="spin"></div><p id="status">Loading…</p></div>
+      <div class="legend">
+        <span><i class="sw real"></i>simulated robot (MuJoCo)</span>
+        <span><i class="sw wm"></i>world-model prediction, restarted from the robot's state every
+          <select id="horizon" aria-label="prediction horizon"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option></select></span>
+      </div>
+      <div class="hud">
+        <label>Prediction uses <select id="ghostsrc"><option value="est" selected>the current estimate ζ̂</option><option value="mid">the initial guess (mid-range)</option><option value="true">the true ζ</option><option value="off">nothing (hide)</option></select></label>
+        <span>gap at the end of the horizon: <b id="gap">–</b></span>
+        <span id="falls"></span>
+        <button id="pause" class="small">Pause</button>
+      </div>
+    </div>
+      <div class="under">
+      <div class="card">
+        <h3>2 · Recording</h3>
+        <div class="bar"><div id="rec"></div></div><p class="note" id="rectxt"></p>
+        <label class="chk"><input type="checkbox" id="autocmd" checked> random walking commands, as in the training data</label>
+        <div class="cmd"><label>forward <input type="range" id="vx" min="-1" max="1" step="0.05" value="0.6"></label><label>sideways <input type="range" id="vy" min="-1" max="1" step="0.05" value="0"></label><label>turn <input type="range" id="wz" min="-0.5" max="0.5" step="0.05" value="0"></label></div>
+        <p class="note" id="cmdtxt"></p>
+      </div>
+      <div class="card">
+        <h3>3 · Identify ζ by gradient descent</h3>
+        <div class="rowbtn">
+          <button id="run" class="primary">Run gradient descent</button><button id="step" class="small">One step</button><button id="reset" class="small">Reset guess</button>
+          <select id="iters" aria-label="number of steps"><option value="50">50 steps</option><option value="100">100 steps</option><option value="200" selected>200 steps</option></select>
+        </div>
+        <label class="chk"><input type="checkbox" id="online" checked> online: keep running, with new windows from the live recording every 8 steps</label>
+        <div class="stats"><span>step <b id="iter">0</b></span><span>loss <b id="loss">–</b></span><span>mean error <b id="err">–</b> of range</span><span id="stepms" class="mut"></span></div>
+        <canvas id="losschart" aria-label="prediction loss against gradient step"></canvas>
+        <p class="note">Each step: 32 windows of 8 control steps (0.16 s) are drawn from the recording, the world model is unrolled over them from the recorded state with the recorded actions, and one Adam step is taken on ζ (step size 0.1, bounded to the range).</p>
+      </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h3>1 · True dynamics ζ of the robot <span class="hint">sliders</span></h3>
+        <div id="params"></div>
+        <div class="rowbtn"><button id="nominal" class="small">Nominal robot</button><button id="random" class="small">Random robot</button></div>
+        <p class="note">Each row: the slider sets the true value; the track below shows the estimate <i class="dotk"></i> and the true value <i class="tickk"></i> over the range the world model was trained on. Moving a slider restarts the recording. Larger spheres at the hands are heavier payloads; a paler floor is more slippery.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes reveal">
+    <div>
+      <h3>What to try</h3>
+      <ul>
+        <li>Press <b>Random robot</b>, wait a few seconds, then <b>Run gradient descent</b>. The blue dots move to the dark ticks.</li>
+        <li>With <b>online</b> on (the default), put 2 kg in one hand, then move it to the other. The estimate follows once the recording refills.</li>
+        <li>Switch the blue prediction between <b>the initial guess</b> and <b>the current estimate</b>. It stays closer to the robot when ζ is right.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What is real here</h3>
+      <ul>
+        <li><b>The simulator.</b> MuJoCo 3.11 compiled to WebAssembly, with the same model and control loop as our Python reference (<a href="test.html">self-test</a>).</li>
+        <li><b>The gradient.</b> Reverse-mode differentiation through the world-model rollout, written out in JavaScript and checked against PyTorch.</li>
+        <li><b>The world model.</b> Trained offline on <span id="ntrain">7,680</span> simulated robots, 10 s each. On 512 robots it never saw, 300 gradient steps leave an error of <span id="heldout">3 %</span> of the range; a mid-range guess gives 29 %. Friction is the hardest of the six.</li>
+        <li><b>Six parameters</b>, so each has a slider. The paper fits up to 94 jointly. Here the target is a simulator, so there is no sim-to-real gap.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band grey" id="limits">
+  <div class="copy reveal">
+    <p class="eyebrow">Uncertainty</p>
+    <h2>It knows what it cannot know.</h2>
+    <p class="lead">The curvature of the loss gives an uncertainty for every parameter. Where the loss is flat, the data say little, and the estimate is flagged.</p>
+  </div>
+  <div class="stack reveal">
+    <figure class="clip narrow"><video muted loop playsinline preload="none" poster="assets/video/curvature.jpg" data-src="assets/video/curvature.mp4" aria-label="A sharp and a flat loss curve over one parameter"></video></figure>
+    <figure class="clip "><video muted loop playsinline preload="none" poster="assets/video/scatter.jpg" data-src="assets/video/scatter.mp4" aria-label="Uncertainty from the loss curvature against the actual error for 179 parameters on nine motion clips"></video></figure>
+  </div>
+  <div class="copy reveal second">
+    <h2>Some parameters only show up together.</h2>
+    <p class="lead">Parameters that change the prediction in nearly the same way are coupled: the data fix their combination better than each one alone.</p>
+  </div>
+  <div class="reveal"><figure class="clip narrow"><video muted loop playsinline preload="none" poster="assets/video/coupling.jpg" data-src="assets/video/coupling.mp4" aria-label="Coupling between parameter groups, through the world model and through the simulator"></video></figure></div>
+</section>
+
+<section class="band" id="paper">
+  <div class="copy reveal">
+    <p class="eyebrow">Paper</p>
+    <h2>More in the paper.</h2>
+    <p class="lead">Baselines, the identifiability analysis, and experiments on a humanoid robot: online estimation, real-to-sim refinement and a dynamics-conditioned policy.</p>
+    <div class="links"><span class="btn off">Paper <small>coming soon</small></span><span class="btn off">Code <small>coming soon</small></span></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Simulation: <a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> (WebAssembly) · rendering: <a href="https://threejs.org">three.js</a> · robot model: Unitree G1 from <a href="https://github.com/mujocolab/mjlab">mjlab</a> · no data leaves this page.</p>
+</footer>
+<script type="module" src="js/page.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
