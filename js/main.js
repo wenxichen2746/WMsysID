@@ -10,8 +10,9 @@ const $ = (id) => document.getElementById(id);
 const LABELS = { 0: { label: 'Floor friction', unit: '', k: 1, dg: 2 }, 1: { label: 'Mass added to the torso', unit: 'kg', k: 1, dg: 2 }, 2: { label: 'Torso COM offset, forward', unit: 'cm', k: 100, dg: 1 }, 3: { label: 'Torso COM offset, left', unit: 'cm', k: 100, dg: 1 },
   4: { label: 'Torso COM offset, up', unit: 'cm', k: 100, dg: 1 }, 5: { label: 'Payload in the left hand', unit: 'kg', k: 1, dg: 2 }, 6: { label: 'Payload in the right hand', unit: 'kg', k: 1, dg: 2 } };
 let PARAMS = [];
-const DT = 0.02, BUF = 500, K = 8, W = 32, MIN_REC = 100, WM_DIR = 'assets/wm';
-const st = { zTrue: NOMINAL.slice(), zHat: null, it: 0, losses: [], running: false, S: [], A: [], V: [], ghost: { valid: false, age: 0 }, gapJ: null, gapB: null, falls: 0, cmdLeft: 0, cmd: [0, 0, 0], paused: false, msStep: null, token: 0 };
+const DT = 0.02, K = 8, W = 32, MIN_REC = 100, WM_DIR = 'assets/wm';
+const st = { zTrue: NOMINAL.slice(), zHat: null, it: 0, losses: [], running: false, want: true, onScreen: false, S: [], A: [], V: [], ghost: { valid: false, age: 0 }, gapJ: null, gapB: null, falls: 0, cmdLeft: 0, cmd: [0, 0, 0], paused: false, msStep: null, token: 0 };
+let BUF = 500;                          // length of the recording in control steps (the moving window gradient descent draws from), set in card 2
 let env, pol, wm, viewer, dg, lo, hi, ZI, id, pool = [], gradId = 0;
 const pending = new Map(), tru = () => ZI.map((i) => st.zTrue[i]);
 
@@ -98,8 +99,9 @@ function controlStep() {
   let valid = true;
   if (env.fallen()) { const yaw = 2 * Math.atan2(d.qpos[6], d.qpos[3]); env.reset(yaw, [d.qpos[0], d.qpos[1]]); valid = false; g.valid = false; st.falls++; }
   st.S.push(s); st.A.push(a32); st.V.push(valid);
-  if (st.S.length > BUF) { st.S.shift(); st.A.shift(); st.V.shift(); }
+  trim();
 }
+function trim() { const n = st.S.length - BUF; if (n > 0) for (const b of [st.S, st.A, st.V]) b.splice(0, n); }
 function poseGhost() {
   const g = st.ghost; if (!g.valid || $('ghostsrc').value === 'off') return null;
   const q = ghostQuat(g), p = dg.qpos; p[0] = g.x; p[1] = g.y; p[2] = g.s[0]; p[3] = q[0]; p[4] = q[1]; p[5] = q[2]; p[6] = q[3];
@@ -140,10 +142,11 @@ async function gradStep() {
   for (const r of rs) { N += r.n; loss += r.loss * r.n; r.grad.forEach((v, i) => { g[i] += v * r.n; }); }
   return { loss: loss / N, grad: g.map((v) => v / N), ms: performance.now() - t0 };
 }
+const active = () => st.onScreen && !document.hidden;                                  // no gradient steps while nobody is looking at the demo
 async function run(iters) {
   if (!sendWindows()) return;
   const token = ++st.token; st.running = true; buttons();
-  for (let k = 0; st.running && st.token === token && k < iters; k++) {
+  for (let k = 0; st.running && active() && st.token === token && k < iters; k++) {
     const r = await gradStep(); if (st.token !== token) return;                         // reset while the gradient was being computed
     id.apply(r.loss, r.grad); st.zHat = Array.from(id.zeta()); st.it = id.t; st.losses.push(r.loss); if (st.losses.length > 600) st.losses.shift();
     st.msStep = st.msStep ? 0.8 * st.msStep + 0.2 * r.ms : r.ms;
@@ -152,11 +155,11 @@ async function run(iters) {
   }
   if (st.token === token) { st.running = false; buttons(); }
 }
-function stop() { st.running = false; buttons(); }
+function stop() { st.want = st.running = false; buttons(); }
 function resetGuess() { st.token++; st.running = false; id.reset(); st.zHat = Array.from(id.zeta()); st.losses = []; st.it = 0; buttons(); drawRows(); drawLoss(); }
 function buttons() {
   const ready = st.S.length >= MIN_REC;
-  $('run').disabled = !ready && !st.running; $('step').disabled = !ready || st.running; $('run').textContent = st.running ? 'Stop' : 'Run gradient descent';
+  $('run').textContent = st.want ? 'Stop gradient descent' : 'Run gradient descent'; $('run').classList.toggle('primary', !st.want);
   $('rec').style.width = `${100 * st.S.length / BUF}%`; $('rectxt').textContent = `${(st.S.length * DT).toFixed(1)} s recorded` + (ready ? '' : ` · need ${(MIN_REC * DT).toFixed(0)} s`);
 }
 
@@ -165,6 +168,7 @@ let last = null, acc = 0;
 function frame(t) {
   if (last !== null && !st.paused) { acc = Math.min(acc + (t - last) / 1000, 3 * DT); while (acc >= DT) { controlStep(); acc -= DT; } }
   last = t;
+  if (st.want && !st.running && active() && st.S.length >= MIN_REC) run(Infinity);        // on by default, from the first 2 s of recording until the visitor stops it
   const est = $('ghostsrc').value === 'off' ? null : ghostZeta();
   viewer.update(env.d, poseGhost(), { bodies: env.pay, real: [st.zTrue[5], st.zTrue[6]], est: est && [est[ZI.indexOf(5)], est[ZI.indexOf(6)]] }, st.zTrue[0]);
   buttons(); $('gap').textContent = st.gapJ === null ? '–' : `${st.gapJ.toFixed(1)}° joint RMS · ${st.gapB.toFixed(1)} cm base`; $('falls').textContent = st.falls ? `falls: ${st.falls}` : '';
@@ -182,12 +186,13 @@ async function main() {
     env = new G1Env(mj, model, cfg); dg = new mj.MjData(model); env.setZeta(st.zTrue); env.reset(0.6);
     viewer = new Viewer($('view'), mj, model); buildRows(); drawRows(); drawLoss();
     await initPool(new URL('../' + WM_DIR, import.meta.url).href);
-    $('run').onclick = () => (st.running ? stop() : run(Infinity)); $('step').onclick = () => run(1); $('reset').onclick = resetGuess;
-    $('nominal').onclick = () => { st.zTrue = NOMINAL.slice(); applyTrue(); }; $('random').onclick = randomTrue;
+    $('run').onclick = () => { if (st.want) stop(); else { st.want = true; buttons(); } }; $('reset').onclick = resetGuess;
+    $('nominal').onclick = () => { st.zTrue = NOMINAL.slice(); applyTrue(); }; $('random').onclick = () => { $('random').classList.remove('pulse'); randomTrue(); };
     $('pause').onclick = () => { st.paused = !st.paused; $('pause').textContent = st.paused ? 'Resume' : 'Pause'; };
     $('autocmd').onchange = () => { for (const k of ['vx', 'vy', 'wz']) $(k).disabled = $('autocmd').checked; }; $('autocmd').onchange();
+    $('window').onchange = () => { BUF = Math.round(+$('window').value / DT); trim(); buttons(); }; $('window').onchange();
     $('ghostsrc').onchange = () => { st.gapJ = st.gapB = null; st.ghost.valid = false; };
-    window.addEventListener('resize', drawLoss); $('overlay').remove(); window.wmDemo = { st, env, run, stop, tru, lo, hi, workers: pool.length }; requestAnimationFrame(frame);
+    window.addEventListener('resize', drawLoss); new IntersectionObserver((es) => { st.onScreen = es.at(-1).isIntersecting; }).observe(document.querySelector('.demo')); $('overlay').remove(); window.wmDemo = { st, env, run, stop, tru, lo, hi, workers: pool.length }; requestAnimationFrame(frame);
   } catch (e) { status('Could not start the demo: ' + e.message); console.error(e); }
 }
 main();

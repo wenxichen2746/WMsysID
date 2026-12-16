@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WMsysID: World-Model-Based System Identification and Adaptive Humanoid Control</title>
 <meta name="description" content="System identification by gradient descent through a learned, dynamics-conditioned world model. With an interactive demo: MuJoCo and the identification run in your browser.">
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a73d9%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%CE%B6%3C/text%3E%3C/svg%3E">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
@@ -85,7 +85,7 @@
   <div class="copy reveal">
     <p class="eyebrow">Interactive demo</p>
     <h2>Try it. It all runs in your browser.</h2>
-    <p class="lead">A Unitree G1 walks in MuJoCo. You choose its dynamics; gradient descent through the world model finds them from the last 10 seconds of motion.</p>
+    <p class="lead">A Unitree G1 walks in MuJoCo. You choose its dynamics; gradient descent through the world model finds them from the last seconds of motion.</p>
   </div>
   <div class="demo">
     <div class="left">
@@ -107,15 +107,15 @@
       <div class="under">
       <div class="card">
         <h3>2 · Recording</h3>
-        <div class="bar"><div id="rec"></div></div><p class="note" id="rectxt"></p>
-        <label class="chk"><input type="checkbox" id="autocmd" checked> random walking commands, as in the training data</label>
+        <div class="bar"><div id="rec"></div></div><div class="recrow"><span id="rectxt"></span><label>use the last <select id="window" aria-label="length of the recording used by gradient descent"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option></select></label></div>
+        <label class="chk"><input type="checkbox" id="autocmd" checked> Random walking commands</label>
         <div class="cmd"><label>forward <input type="range" id="vx" min="-1" max="1" step="0.05" value="0.6"></label><label>sideways <input type="range" id="vy" min="-1" max="1" step="0.05" value="0"></label><label>turn <input type="range" id="wz" min="-0.5" max="0.5" step="0.05" value="0"></label></div>
         <p class="note" id="cmdtxt"></p>
       </div>
       <div class="card">
         <h3>3 · Identify ζ by gradient descent</h3>
         <div class="rowbtn">
-          <button id="run" class="primary">Run gradient descent</button><button id="step" class="small">One step</button><button id="reset" class="small">Reset guess</button>
+          <button id="run">Stop gradient descent</button><button id="reset" class="small">Reset guess</button>
         </div>
         <div class="stats"><span>step <b id="iter">0</b></span><span>loss <b id="loss">–</b></span><span>mean error <b id="err">–</b> of range</span><span id="stepms" class="mut"></span></div>
         <canvas id="losschart" aria-label="prediction loss against gradient step"></canvas>
@@ -127,8 +127,8 @@
       <div class="card">
         <h3>1 · True dynamics ζ of the robot <span class="hint">sliders</span></h3>
         <div id="params"></div>
-        <div class="rowbtn"><button id="nominal" class="small">Nominal robot</button><button id="random" class="small">Random robot</button></div>
-        <p class="note">Each row: the slider sets the true value; the track below shows the estimate <i class="dotk"></i> and the true value <i class="tickk"></i> over the range the world model was trained on. Moving a slider restarts the recording. Larger spheres at the hands are heavier payloads; a paler floor is more slippery.</p>
+        <div class="rowbtn"><button id="random" class="primary pulse">Random robot</button><button id="nominal" class="small">Nominal robot</button></div>
+        <p class="note">Sliders set the true values. Below each one: <i class="dotk"></i> estimate, <i class="tickk"></i> true value.</p>
       </div>
     </div>
   </div>
@@ -137,8 +137,9 @@
     <div>
       <h3>What to try</h3>
       <ul>
-        <li>Press <b>Random robot</b>, wait a few seconds, then <b>Run gradient descent</b>. The blue dots move to the dark ticks.</li>
-        <li>While gradient descent is running, put 2 kg in one hand, then move it to the other. The estimate keeps updating from the live recording and follows once it refills.</li>
+        <li>Press <b>Random robot</b> and wait a few seconds. Gradient descent is already running: the blue dots move to the dark ticks.</li>
+        <li>Put 2 kg in one hand, then move it to the other. Each change restarts the recording, and the estimate follows as it refills. Larger spheres at the hands are heavier payloads; a paler floor is more slippery.</li>
+        <li>Change the length of the <b>Recording</b> (5, 10 or 20 s). Gradient descent only uses this moving window of the latest motion: a longer one holds more varied motion, a shorter one only the most recent.</li>
         <li>Switch the blue prediction between <b>the initial guess</b> and <b>the current estimate</b>. It stays closer to the robot when ζ is right.</li>
       </ul>
     </div>
@@ -185,6 +186,6 @@
   <p>Simulation: <a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> (WebAssembly) · rendering: <a href="https://threejs.org">three.js</a> · robot model: Unitree G1 from <a href="https://github.com/mujocolab/mjlab">mjlab</a> · no data leaves this page.</p>
 </footer>
 <script type="module" src="js/page.js"></script>
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

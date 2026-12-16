@@ -107,4 +107,4 @@ identification (`drift`, `fit`, the one equation), speed (`race`, `scaling`), in
 re-encoded without audio; the hardware shots are not used. Numbers quoted in the section texts are the ones shown in the clips.
 The earlier 7-parameter, 256-unit numbers in the "Checks" table (page driven in headless Chrome) predate the 6-parameter model.
 
-Demo: estimation is always online (runs until Stop, new windows from the live recording every 8 steps; no step-count or online option since 2026-12-16); the random walking command stands still in 2 % of the draws (10 % in the training data) and never commands less than 0.3 m/s, both inside the trained command range.
+Demo: gradient descent starts by itself when the demo is on screen and estimation is always online (runs until Stop, pauses off screen, new windows from the live recording every 8 steps; the recording is a moving window of 5, 10 (default) or 20 s; no step-count, one-step or online option since 2026-12-16); the random walking command stands still in 2 % of the draws (10 % in the training data) and never commands less than 0.3 m/s, both inside the trained command range.
