@@ -87,3 +87,10 @@ footer { border-top: 1px solid var(--rule); color: var(--mut); font-size: .8rem;
 .btn { white-space: nowrap; }
 .btn.primary .yt rect { fill: #fff; } .btn.primary .yt path { fill: var(--blue); }
 .panel .rowbtn { margin: .9rem 0 .35rem; }
+
+/* citation */
+#cite .copy { margin-bottom: 2rem; }
+.bibtex { position: relative; max-width: 820px; background: #fff; border: 1px solid var(--rule); border-radius: 16px; }
+.bibtex pre { margin: 0; padding: 1.3rem 1.4rem; overflow-x: auto; font: .85rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink2); }
+.copybib { position: absolute; top: .7rem; right: .7rem; font: inherit; font-size: .78rem; padding: .25rem .8rem; border-radius: 980px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink2); cursor: pointer; }
+.copybib:hover { border-color: var(--blue); color: var(--blue); }

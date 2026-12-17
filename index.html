@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WMsysID: World-Model-Based System Identification and Adaptive Humanoid Control</title>
 <meta name="description" content="System identification by gradient descent through a learned, dynamics-conditioned world model. With an interactive demo: MuJoCo and the identification run in your browser.">
-<link rel="stylesheet" href="css/site.css?v=6">
+<link rel="stylesheet" href="css/site.css?v=7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a73d9%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%CE%B6%3C/text%3E%3C/svg%3E">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body>
 <nav class="top">
   <a class="brand" href="#top">WMsysID</a>
-  <div class="navlinks"><a href="#idea">Idea</a><a href="#speed">Speed</a><a class="hl" href="#demo">Demo</a><a href="#limits">Uncertainty</a><a href="#paper">Paper</a><a href="https://youtu.be/DIWCU_jtLYs" target="_blank" rel="noopener">Video</a></div>
+  <div class="navlinks"><a href="#idea">Idea</a><a href="#speed">Speed</a><a class="hl" href="#demo">Demo</a><a href="#limits">Uncertainty</a><a href="#paper">Paper</a><a href="#cite">Cite</a><a href="https://youtu.be/DIWCU_jtLYs" target="_blank" rel="noopener">Video</a></div>
 </nav>
 
 <header class="hero" id="top">
@@ -28,7 +28,7 @@
   <p class="affil"><a href="https://foundation.bot/" target="_blank" rel="noopener">Foundation Future Industries, Inc.</a></p>
   <p class="internship">This work was done during Wenxi Chen's internship at Foundation Robotics.</p>
   <div class="links">
-    <span class="btn off">Paper <small>coming soon</small></span>
+    <a class="btn" href="https://arxiv.org/abs/2612.25700" target="_blank" rel="noopener">Paper (arXiv)</a>
     <span class="btn off">Code <small>coming soon</small></span>
     <a class="btn" href="https://youtu.be/DIWCU_jtLYs" target="_blank" rel="noopener"><svg class="yt" viewBox="0 0 28 20" width="24" height="17" style="width:24px;height:17px;vertical-align:-3px;margin-right:8px" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.500z" fill="#fff"/></svg>Video</a>
     <a class="btn primary" href="#demo">Try the demo</a>
@@ -177,7 +177,25 @@
     <p class="eyebrow">Paper and video</p>
     <h2>More in the paper and the full video.</h2>
     <p class="lead">Baselines, the identifiability analysis, and experiments on a humanoid robot: online estimation, real-to-sim refinement and a dynamics-conditioned policy. The hardware experiments are shown in the <a href="https://youtu.be/DIWCU_jtLYs" target="_blank" rel="noopener">full video</a>.</p>
-    <div class="links"><span class="btn off">Paper <small>coming soon</small></span><span class="btn off">Code <small>coming soon</small></span><a class="btn primary" href="https://youtu.be/DIWCU_jtLYs" target="_blank" rel="noopener"><svg class="yt" viewBox="0 0 28 20" width="24" height="17" style="width:24px;height:17px;vertical-align:-3px;margin-right:8px" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.500z" fill="#fff"/></svg>Watch the video</a></div>
+    <div class="links"><a class="btn" href="https://arxiv.org/abs/2612.25700" target="_blank" rel="noopener">Paper (arXiv)</a><span class="btn off">Code <small>coming soon</small></span><a class="btn primary" href="https://youtu.be/DIWCU_jtLYs" target="_blank" rel="noopener"><svg class="yt" viewBox="0 0 28 20" width="24" height="17" style="width:24px;height:17px;vertical-align:-3px;margin-right:8px" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.500z" fill="#fff"/></svg>Watch the video</a></div>
+  </div>
+</section>
+
+<section class="band grey" id="cite">
+  <div class="copy reveal">
+    <p class="eyebrow">Citation</p>
+    <h2>Cite this work.</h2>
+    <p class="lead">If you find WMsysID useful, please cite the paper.</p>
+  </div>
+  <div class="bibtex reveal">
+    <button type="button" class="copybib" aria-label="Copy BibTeX to clipboard">Copy</button>
+    <pre><code id="bibtex">@article{chen2026wmsysid,
+  title   = {World-Model-Based System Identification and Adaptive Humanoid Control},
+  author  = {Chen, Wenxi and Pastore, Vittorio and Roncone, Alessandro and Schwager, Mac},
+  journal = {arXiv preprint arXiv:2612.25700},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.25700}
+}</code></pre>
   </div>
 </section>
 </main>
@@ -185,6 +203,12 @@
 <footer>
   <p>Simulation: <a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> (WebAssembly) · rendering: <a href="https://threejs.org">three.js</a> · robot model: Unitree G1 from <a href="https://github.com/mujocolab/mjlab">mjlab</a> · no data leaves this page.</p>
 </footer>
+<script>
+document.querySelector('.copybib').addEventListener('click', (e) => {
+  const b = e.currentTarget;
+  navigator.clipboard.writeText(document.getElementById('bibtex').textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => { b.textContent = 'Select and copy'; });
+});
+</script>
 <script type="module" src="js/page.js"></script>
 <script type="module" src="js/main.js?v=5"></script>
 </body>
